@@ -1,3 +1,4 @@
+from src import checks,validation
 from src import (
     inputs,
     prepare,
@@ -16,6 +17,7 @@ from pathlib import Path
 
 def run():
     cfg = json.load(open("configs/plan.json"))
+    checks.settings(cfg)
     f, m, p = warehouse.build(prepare.prepare(inputs.tables(), cfg["brl_per_usd"]))
     private = Path("private")
     private.mkdir(exist_ok=True, mode=0o700)
