@@ -1,0 +1,13 @@
+import pandas as pd
+import numpy as np
+from sklearn.ensemble import HistGradientBoostingClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import roc_auc_score,average_precision_score,brier_score_loss
+from src.orders import cols
+
+def challenger(train,cal,test):
+    model=HistGradientBoostingClassifier(max_leaf_nodes=8,max_iter=60,early_stopping=False,random_state=42).fit(train[cols],train.late)
+    def logits(frame):
+        return model.decision_function(frame[cols]).reshape(-1,1)
+    scale=LogisticRegression().fit(logits(cal),cal.late)
+    return scale.predict_proba(logits(test))[:,1]
