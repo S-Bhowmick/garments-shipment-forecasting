@@ -52,6 +52,7 @@ Date interval coverage {t.duration.between(t.lower,t.upper).mean():.2%}. Explana
 {sensitivity.to_markdown(floatfmt=".4f")}
 """
     (out/"evaluation.md").write_text(text)
+    monitor.record(private/"runs.jsonl",cfg,scores,f)
     print(text)
 
 if __name__=="__main__":
