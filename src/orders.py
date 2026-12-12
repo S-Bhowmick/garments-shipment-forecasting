@@ -7,3 +7,15 @@ def split(f):
     f["late"]=(f.sent>f.due).astype(int)
     return (f[f.sent<"2017-10-01"],f[(f.approved>="2017-10-01")&(f.sent<"2018-01-01")],
         f[(f.pieces>0)&(f.approved>="2018-01-01")&(f.approved<"2018-08-01")&f.sent.notna()])
+
+def classifier(train,cal):
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+    model=make_pipeline(StandardScaler(),LogisticRegression(max_iter=500)).fit(train[cols],train.late)
+    def raw(x):
+        return model.decision_function(x[cols]).reshape(-1,1)
+    scale=LogisticRegression().fit(raw(cal),cal.late)
+    def probability(x):
+        return scale.predict_proba(raw(x))[:,1]
+    return model,scale,probability
