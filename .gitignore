@@ -1,0 +1,13 @@
+data/
+private/
+.env*
+!.env.example
+*.csv
+*.xlsx
+*.pkl
+*.joblib
+__pycache__/
+.pytest_cache/
+.venv/
+*.zip
+*.log
