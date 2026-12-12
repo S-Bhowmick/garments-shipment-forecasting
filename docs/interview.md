@@ -32,4 +32,4 @@
 
 **Why can the forecast mean fall below the 5th percentile?** Most draws dispatch the entire recent book. A small number defer value. With a mass point at full dispatch, both central quantiles can coincide while rare misses lower the mean.
 
-**What are the limits of the public data?** Price is merchandise value, the seller is a retail counterparty and each line counts as one item. A UK procurement system would require contract-level FX, schedule versions, factories and measured lead times. Review licence and privacy obligations before any transfer.
+**What are the limits of the public data?** Price is merchandise value, the seller is a retail counterparty and each line counts as one item. A UK procurement system would require contract-level FX, schedule versions, factories and measured lead times. Review licence and privacy obligations before any transfer..
