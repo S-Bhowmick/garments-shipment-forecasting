@@ -24,3 +24,11 @@ def simulate(x,pred,residual,date,end,shift=0):
     days=np.array(rows)
     horizon=((end-x.approved).dt.total_seconds()/86400).to_numpy()[:,None]
     return days<horizon,days>x.budget.to_numpy()[:,None]
+
+def expected_partial(qty,unit_price,fraction,prob):
+    if min(qty,unit_price)<0 or not 0<=prob<=1 or not 0<=fraction<=1:
+        raise ValueError("Check shipment assumptions")
+    return qty*unit_price*fraction*prob
+
+def achievement(total,target):
+    return total/target if target>0 else None
