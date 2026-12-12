@@ -55,3 +55,7 @@ def prioritize(detail,date,cfg):
     queue["priority"]=queue.exposure*(1+cfg["urgency"]/(1+(queue.due-date).dt.days.clip(lower=0)))
     queue["action"]=np.where(queue.due<date,"Verify handoff immediately",np.where(queue.delay>=cfg["threshold"],"Review capacity","Monitor"))
     return queue.sort_values("priority",ascending=False)
+
+def reconcile(opened,date):
+    stale=opened.approved<date-pd.Timedelta(days=30)
+    return opened[~stale],opened[stale]
