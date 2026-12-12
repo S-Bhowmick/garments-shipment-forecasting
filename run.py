@@ -29,6 +29,8 @@ def run():
     scores = orders.metrics(train, cal, t, model, cfg["threshold"])
     impact, base = explain.explain(model, scale, t)
     fc, ms = monthly.evaluate(m)
+    long, multi = monthly.horizons(m)
+    long.to_csv(private / "horizons.csv", index=False)
     date = pd.Timestamp(cfg["snapshot"])
     opened, actual, planned, end = risk.snapshot(f, date)
     active, stale = risk.reconcile(opened, date)
@@ -70,6 +72,12 @@ Date interval coverage {t.duration.between(t.lower,t.upper).mean():.2%}. Explana
 ## August 2018 forecast from July close
 
 {fc[fc.actual.isna()].drop(columns=["actual","error"]).to_markdown(index=False,floatfmt=".2f")}
+
+## Horizon comparison • months ahead
+
+{multi.to_markdown(floatfmt=".3f")}
+
+{long[long.actual.isna()][["target","h","month","method","pred"]].to_markdown(index=False,floatfmt=".2f")}
 
 ## Distribution shift and importance
 
