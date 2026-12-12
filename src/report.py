@@ -18,5 +18,5 @@ def management(cfg, actual, planned, queue, stale, s):
 
 {s.to_markdown(index=False,floatfmt=".3f")}
 
-**Review** • {int((queue.delay>=cfg['threshold']).sum())} recent orders above or at the {cfg['threshold']:.0%} conditional delay threshold. Probability-weighted exposure USD {queue.exposure.sum():.2f}. Check carrier scans and seller capacity in descending priority order. Investigate stale records first. Production bottlenecks cannot be confirmed. Seller and buyer queues stay private. Delay is timing risk, with no inference about loss, collection or revenue recognition.
+**Review** • Orders meeting the risk threshold: {int((queue.delay>=cfg['threshold']).sum())} at {cfg['threshold']:.0%} conditional delay probability or above. Probability-weighted exposure USD {queue.exposure.sum():.2f}. Check carrier scans and seller capacity in descending priority order. Investigate stale records first. Production bottlenecks cannot be confirmed. Seller and buyer queues stay private. Delay is timing risk, with no inference about loss, collection or revenue recognition.
 """
