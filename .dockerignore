@@ -1,0 +1,13 @@
+**
+!src/
+!src/*.py
+!configs/
+!configs/map.json
+!configs/plan.json
+!sql/
+!sql/*.sql
+!run.py
+!fetch.py
+!requirements.txt
+!tests/
+!tests/*.py
