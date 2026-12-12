@@ -1,3 +1,4 @@
+from src import brief
 from src import checks,validation
 from src import (
     inputs,
@@ -39,6 +40,7 @@ def run():
     active, stale = risk.reconcile(opened, date)
     s, detail = risk.scenarios(active, actual, reg, res, date, end, cfg)
     q = risk.prioritize(detail, date, cfg)
+    brief.export(private/"brief.json",cfg,actual,planned,q,stale,s,m,t)
     for name, table in dict(
         exceptions=q,
         unresolved=stale,
