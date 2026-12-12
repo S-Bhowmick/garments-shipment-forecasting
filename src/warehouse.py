@@ -13,6 +13,7 @@ def build(frame):
                 frame.to_csv(buf, index=False, header=False)
                 buf.seek(0)
                 cur.copy_expert("COPY apparel.orders FROM STDIN CSV", buf)
+                cur.execute("ANALYZE apparel.orders")
         result = []
         for view in ["features", "monthly", "partners"]:
             cur.execute("SELECT * FROM apparel." + view)
