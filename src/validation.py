@@ -19,3 +19,13 @@ def paired(test,n=2000):
     diff=(test.late-test.challenger)**2-(test.late-test.risk)**2
     means=[diff.iloc[np.concatenate([blocks[i] for i in rng.integers(len(blocks),size=len(blocks))])].mean() for _ in range(n)]
     return np.quantile(means,[.025,.975])
+
+def alerts(t):
+    rows=[]
+    for key in ["risk","challenger"]:
+        p=t[key]
+        for threshold in [.1,.15,.25,.4]:
+            flagged=p>=threshold
+            hits=t.late[flagged].sum()
+            rows.append(dict(model=key,cutoff=threshold,alerts=flagged.sum(),hits=hits,missed=t.late.sum()-hits,auc=roc_auc_score(t.late,p),ap=average_precision_score(t.late,p),brier=brier_score_loss(t.late,p)))
+    return pd.DataFrame(rows)
