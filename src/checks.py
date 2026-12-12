@@ -21,3 +21,9 @@ def validate(t):
             f[col] = pd.to_datetime(f[col], errors="raise")
     if not t["order_items"].brl.ge(0).all():
         raise ValueError("Invalid price")
+    items=t["order_items"]
+    for key,ref,parent in [(items,"id","orders"),(items,"product","products"),(t["orders"],"customer","customers")]:
+        if not key[ref].isin(t[parent][ref]).all():
+            raise ValueError(f"Orphan {ref}")
+    if items[["seller","due"]].isna().any().any() or t["customers"].buyer.isna().any():
+        raise ValueError("Missing seller, buyer or deadline")
