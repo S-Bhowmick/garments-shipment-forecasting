@@ -1,0 +1,2 @@
+# Implementation roadmap
+Measure dispatch reliability for apparel orders at approval and estimate next-month shipped merchandise and item counts for capacity planning. First profile source integrity, then build a PostgreSQL event model, validate historical features, benchmark on chronological splits and replay an exception queue. Review before any publication. Acceptance requires reproducible offline runs, auditable cutoff dates, measured errors and explicit gaps.
