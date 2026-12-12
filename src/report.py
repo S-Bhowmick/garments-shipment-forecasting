@@ -1,11 +1,15 @@
 import pandas as pd
 
-def partners(p,minimum):
-    p=p.copy()
-    p["score"]=(100*(p.reliability*p.resolved+9)/(p.resolved+10)).where(p.resolved>=minimum)
-    return p.sort_values("score",ascending=False)
 
-def management(cfg,actual,planned,queue,stale,s):
+def partners(p, minimum):
+    p = p.copy()
+    p["score"] = (100 * (p.reliability * p.resolved + 9) / (p.resolved + 10)).where(
+        p.resolved >= minimum
+    )
+    return p.sort_values("score", ascending=False)
+
+
+def management(cfg, actual, planned, queue, stale, s):
     return f"""# Dispatch review | {cfg['snapshot']}
 
 **Observed** • Approved apparel due this month USD {planned:.2f}. Dispatched this month USD {actual:.2f}. Recent open value USD {queue.usd.sum():.2f}. Reconcile {len(stale)} stale records (USD {stale.usd.sum():.2f}) separately before relying on this estimate.

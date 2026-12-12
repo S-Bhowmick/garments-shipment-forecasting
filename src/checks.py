@@ -1,20 +1,23 @@
 def remaining(ordered, shipped, canceled=0):
-    if min(ordered,shipped,canceled)<0 or shipped+canceled>ordered:
+    if min(ordered, shipped, canceled) < 0 or shipped + canceled > ordered:
         raise ValueError("Invalid allocation")
-    return ordered-shipped-canceled
+    return ordered - shipped - canceled
+
 
 def progress(value):
-    if value is not None and not 0<=value<=1:
+    if value is not None and not 0 <= value <= 1:
         raise ValueError("Invalid progress")
     return value
 
+
 def validate(t):
     import pandas as pd
-    for name,f in t.items():
-        key=["id","line"] if name=="order_items" else [f.columns[0]]
+
+    for name, f in t.items():
+        key = ["id", "line"] if name == "order_items" else [f.columns[0]]
         if f[key].isna().any().any() or f.duplicated(key).any():
             raise ValueError(name)
-        for col in {"approved","sent","due"}.intersection(f):
-            f[col]=pd.to_datetime(f[col],errors="raise")
+        for col in {"approved", "sent", "due"}.intersection(f):
+            f[col] = pd.to_datetime(f[col], errors="raise")
     if not t["order_items"].brl.ge(0).all():
         raise ValueError("Invalid price")
