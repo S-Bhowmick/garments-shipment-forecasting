@@ -31,3 +31,15 @@ def dates(train,cal,test):
     test["lower"]=(pred-width).clip(0)
     test["upper"]=pred+width
     return model,residual
+
+def metrics(train,cal,test,model,threshold):
+    from sklearn.metrics import brier_score_loss,average_precision_score,roc_auc_score,precision_recall_fscore_support
+    scores=[]
+    y=test.late
+    for name,p in [("constant",np.full(len(test),cal.late.mean())),("raw",model.predict_proba(test[cols])[:,1]),("calibrated",test.risk)]:
+        precision,recall,f1,_=precision_recall_fscore_support(y,p>=threshold,average="binary",zero_division=0)
+        scores.append(dict(model=name,brier=brier_score_loss(y,p),ap=average_precision_score(y,p),auc=roc_auc_score(y,p),precision=precision,recall=recall,f1=f1))
+    for name,p in [("median",train.duration.median()),("boosted",test.days)]:
+        e=test.duration-p
+        scores.append(dict(model=name,mae_days=e.abs().mean(),rmse_days=np.sqrt((e**2).mean()),within3=(e.abs()<=3).mean()))
+    return pd.DataFrame(scores)
