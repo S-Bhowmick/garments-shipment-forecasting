@@ -32,3 +32,19 @@ def expected_partial(qty,unit_price,fraction,prob):
 
 def achievement(total,target):
     return total/target if target>0 else None
+
+def scenarios(x,actual,model,residual,date,end,cfg):
+    from src.orders import cols
+    pred=model.predict(x[cols])
+    rows=[]; detail=[]
+    for label,shift in [("baseline",0),("optimistic",-2),("pessimistic",7),("custom",cfg["stress_days"])]:
+        inside,late=simulate(x,pred,residual,date,end,shift)
+        future=x.usd.to_numpy()@inside
+        total=actual+future
+        low,high=np.quantile(total,[.05,.95])
+        rows.append(dict(case=label,days=shift,expected=total.mean(),future=future.mean(),items=(x.pieces.to_numpy()@inside).mean(),shifted=x.usd.sum()-future.mean(),low=low,high=high,achievement=achievement(total.mean(),cfg["target"]),shortfall=max(0,cfg["target"]-total.mean())))
+        detail.append(x[["id","seller","buyer","usd","due"]].assign(case=label,delay=late.mean(1),within=inside.mean(1)))
+    summary=pd.DataFrame(rows)
+    summary["change"]=summary.expected-summary.expected.iloc[0]
+    summary["achievement_change"]=summary.change/cfg["target"] if cfg["target"] else None
+    return summary,pd.concat(detail)
