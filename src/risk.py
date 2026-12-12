@@ -27,9 +27,9 @@ def simulate(x, pred, residual, date, end, shift=0):
             raise ValueError("Open age outside calibration support")
         days = np.maximum(age, np.quantile(possible, shocks[r.seller]) + shift)
         rows.append(days)
-    days = np.array(rows)
+    days = np.array(rows).reshape(len(x), 5000)
     horizon = ((end - x.approved).dt.total_seconds() / 86400).to_numpy()[:, None]
-    return days < horizon, days > x.budget.to_numpy()[:, None]
+    return days < horizon, days > x.budget.to_numpy()[:, None], days
 
 
 def expected_partial(qty, unit_price, fraction, prob):
@@ -45,7 +45,7 @@ def achievement(total, target):
 def scenarios(x, actual, model, residual, date, end, cfg):
     from src.orders import cols
 
-    pred = model.predict(x[cols])
+    pred = model.predict(x[cols]) if len(x) else []
     rows = []
     detail = []
     for label, shift in [
@@ -54,7 +54,7 @@ def scenarios(x, actual, model, residual, date, end, cfg):
         ("pessimistic", 7),
         ("custom", cfg["stress_days"]),
     ]:
-        inside, late = simulate(x, pred, residual, date, end, shift)
+        inside, late, draws = simulate(x, pred, residual, date, end, shift)
         future = x.usd.to_numpy() @ inside
         total = actual + future
         low, high = np.quantile(total, [0.05, 0.95])
@@ -74,7 +74,13 @@ def scenarios(x, actual, model, residual, date, end, cfg):
         )
         detail.append(
             x[["id", "seller", "buyer", "usd", "due"]].assign(
-                case=label, delay=late.mean(1), within=inside.mean(1)
+                expected_date=x.approved + pd.to_timedelta(draws.mean(1), unit="D"),
+                remaining_days=draws.mean(1)
+                - (date - x.approved).dt.total_seconds() / 86400,
+                deviation_days=draws.mean(1) - x.budget,
+                case=label,
+                delay=late.mean(1),
+                within=inside.mean(1),
             )
         )
     summary = pd.DataFrame(rows)
