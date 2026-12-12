@@ -48,3 +48,10 @@ def scenarios(x,actual,model,residual,date,end,cfg):
     summary["change"]=summary.expected-summary.expected.iloc[0]
     summary["achievement_change"]=summary.change/cfg["target"] if cfg["target"] else None
     return summary,pd.concat(detail)
+
+def prioritize(detail,date,cfg):
+    queue=detail[detail.case=="baseline"].copy()
+    queue["exposure"]=queue.usd*queue.delay
+    queue["priority"]=queue.exposure*(1+cfg["urgency"]/(1+(queue.due-date).dt.days.clip(lower=0)))
+    queue["action"]=np.where(queue.due<date,"Verify handoff immediately",np.where(queue.delay>=cfg["threshold"],"Review capacity","Monitor"))
+    return queue.sort_values("priority",ascending=False)
