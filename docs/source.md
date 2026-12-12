@@ -1,0 +1,1 @@
+Brazilian E-Commerce Public Dataset by Olist, https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce (CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/). Noncommercial educational use. Derived tables and charts retain the same licence. Changes include filtering, aggregation, conversion and statistical estimates. No raw files included.
