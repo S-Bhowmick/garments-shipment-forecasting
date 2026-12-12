@@ -1,22 +1,48 @@
-# Garments Shipment Forecasting & Predictive Intelligence
+# Garment shipment forecasting
 
-A Python and PostgreSQL study of apparel dispatch planning using the [Olist public dataset](docs/source.md). The sourcing brief and public-data direction came from the requester. Codex implemented, executed and documented this private prototype. No company records or remote repository.
+If you had time to chase a handful of orders before the end of the month, which ones would you pick? And how much of the month's shipment target would still be within reach?
 
-## Management review
+Those are the two questions behind this project. I drew on my experience in garment sourcing to frame the problem and chose public data so anyone could follow the analysis. Codex wrote and ran the Python and PostgreSQL pipeline, tests and reports from that brief.
 
-Start with the [one-page brief](reports/dispatch.pdf) or [Excel scenario workbook](reports/dispatch.xlsx). Change Dispatch B12 to explore a different target. The starting target is an assumption. These are historical simulations using Olist data under [CC BY-NC-SA](docs/source.md).
+[Read the one-page report](reports/dispatch.pdf) · [Try the Excel workbook](reports/dispatch.xlsx) · [Explore the notebooks](notebooks/)
 
-The [second classifier](reports/validation.md) matched the original alert counts but scored worse on probability error. Keep the logistic model for review. The [error notebook](notebooks/accuracy.ipynb) shows a 7.36-day average error for late orders versus 1.16 days for on-time orders. The [planning notebook](notebooks/planning.ipynb) examines concentration and longer horizons.
+## A look at May 2018
 
-## Findings
-- The previous month's total had the lowest one-step MAE among the evaluated methods over January–July 2018, USD 69.72 and 4 items. The implied August estimate was USD 91 and 7 items. These historical estimates use a planning assumption of 3.5 BRL per USD.
-- On 66 resolved apparel test orders the boosted date model reduced MAE from 3.07 to 2.66 days. Its nominal 90% interval covered only 81.82%. Calibrated logistic risk identified 11 of 16 late orders with 24 false alerts. Use human review.
-- A seller is a retail counterparty. Factory capacity, sourcing PO revisions and partial shipments cannot be inferred. Collect the [missing events](docs/readiness.md) before operational use.
+Imagine it's May 14. Sellers have already handed **$52.21** worth of clothing to carriers. Three recent orders worth another **$65.65** are still open. Nine older orders have no recorded handoff. Before counting those nine towards the target, someone needs to find out what happened to them.
 
-![Calendar analysis](reports/history.png)
+The simulation puts the month-end total at **$117.56** for the orders we can account for. That leaves a **$282.44 gap** against an illustrative $400 target. Even if all three recent orders ship this month, they can only bring the total to $117.87. Chasing them alone won't close the gap.
 
-## Reproduce locally
-Use Python 3.12, curl, make and a **dedicated** PostgreSQL database. The loader replaces apparel.orders in that database. Use a fresh database and an account allowed to create schemas. From the repository root run the following in Bash with DATABASE_URL set to your connection string.
+The estimate excludes new orders placed after May 14. The target and exchange rate of 3.5 Brazilian reais per US dollar are assumptions. To try another target, change cell **B12** on the **Dispatch** sheet in the workbook.
+
+## How well did the forecasts hold up?
+
+The biggest surprise was how much the average hid. The model missed the handoff date by **2.66 days** on average. For orders that ran late, the error rose to **7.36 days**, compared with **1.16 days** for orders that shipped on time. That's a good reason to check with the seller before promising a date.
+
+| Question | What happened in testing |
+| --- | --- |
+| How much will ship next month? | Using last month's total beat the other methods over seven months. The average absolute error was $69.72 for value and 4 items for quantity. |
+| When will an order ship? | Gradient boosting improved on the 3.07-day error of a simple median estimate. Only 54 of 66 handoffs fell inside the model's 90% prediction interval. |
+| Which orders are likely to be late? | At a 15% risk threshold, logistic regression flagged 35 orders. It caught 11 of the 16 delays, but 24 flagged orders shipped on time. |
+
+A second model caught the same number of delays and gave slightly less accurate probabilities. The [model comparison](reports/validation.md) shows how many orders a team would need to review at different thresholds.
+
+![Monthly apparel value and item counts, with the three-month average and its forecast errors](reports/history.png)
+
+The chart shows why the three-month average struggled. It was still catching up with the August and September 2017 peak when shipments started to fall. The [planning notebook](notebooks/planning.ipynb) compares forecasts one, three and six months ahead.
+
+## What counts as a shipment?
+
+The [Olist dataset](docs/source.md) records Brazilian retail orders. Here, shipment means the seller handed the parcel to a carrier. A delay means that handoff happened after the recorded shipping deadline. The customer's delivery date doesn't enter the calculation.
+
+Only 279 apparel orders met the selection rules. To give the models more examples, training used orders across retail categories. The final test covered 66 apparel orders approved from January through July 2018 with a recorded handoff. Orders with missing handoffs may have taken longer, so the results could be optimistic.
+
+PostgreSQL looks up each seller's track record using only handoffs recorded before the new order was approved. The [architecture notes](docs/architecture.md) explain the SQL. The [error analysis](notebooks/accuracy.ipynb) breaks down where the predictions went wrong.
+
+For a sourcing team, the biggest gaps are factory records, schedule revisions, cancellations and partial shipments. The [data checklist](docs/readiness.md) covers what you'd need to repeat the study with purchase orders.
+
+## Run it locally
+
+You'll need Python 3.12, Bash, curl, Make, OpenSSL and PostgreSQL. **Use a dedicated database.** Each run replaces the contents of `apparel.orders`. Set `DATABASE_URL` to a connection string for an account that can create schemas.
 
 ```bash
 python -m venv .venv
@@ -30,12 +56,14 @@ make test
 make integration
 ```
 
-Keep MASK_KEY stable across runs for consistent identifiers. The archive hash is pinned. The integration test executes the analysis. Use make demo for subsequent runs. For Docker after fetching data, export DB_PASSWORD and MASK_KEY and run `docker compose run --build --rm analysis`. Native and Compose integration tests passed. The tested Compose run used a flattened PostgreSQL 16 Alpine image to fit disk limits. See [verification notes](docs/run.md).
+The integration test runs the full analysis. Use `make demo` to run it again after changing [the planning assumptions](configs/plan.json). Keep the same secret `MASK_KEY` if you want identifiers to match across runs.
 
-## Walkthrough
-1. Follow [source assessment](reports/profile.txt) into [architecture](docs/architecture.md). configs/map.json controls column names. The demo reads CSV. src.inputs.read also accepts Excel sheets and trusted database queries through Python.
-2. Compare [backtests](reports/evaluation.md), [risk diagnostics](reports/risk.png) and [model cards](docs/models.md). Reopen notebooks/apparel.ipynb after running the pipeline.
-3. Read [partner analysis](reports/partners.md), [management replay](reports/management.md) and [planning charts](reports/planning.png). In private/exceptions.csv, inspect priority, conditional delay and the proposed action. Check unresolved.csv before acting. Shift assumptions in configs/plan.json and rerun. The evaluation calendar is fixed to Olist.
-4. Inspect private/runs.jsonl for provenance. Keep private outputs local. See [governance](docs/governance.md), [execution record](docs/run.md) and [interview guide](docs/interview.md).
+For Docker, fetch the data first, set `DB_PASSWORD` and `MASK_KEY`, then run `docker compose run --build --rm analysis`. The [test notes](docs/run.md) describe the storage workaround used for the Compose run and how to regenerate the PDF and workbook.
 
-Next validation requires more seasons, original and revised schedules, a timestamped cancellation ledger and factory-linked production history. No commercial savings or production readiness claimed.
+## Where to look next
+
+- Start with [the May report](reports/management.md). After a local run, compare `private/exceptions.csv` with `private/unresolved.csv` to see which orders need follow-up.
+- Check the [forecast scores](reports/evaluation.md), [delay charts](reports/risk.png) and [model assumptions](docs/models.md) before choosing a review threshold.
+- See [how the data was checked](reports/profile.txt), [how sellers were compared](reports/partners.md) and [which files to keep private](docs/governance.md).
+
+Olist's public dataset and the derived reports are covered by [CC BY-NC-SA 4.0](docs/source.md). The repository excludes raw data and order-level exports.
