@@ -11,3 +11,11 @@ def challenger(train,cal,test):
         return model.decision_function(frame[cols]).reshape(-1,1)
     scale=LogisticRegression().fit(logits(cal),cal.late)
     return scale.predict_proba(logits(test))[:,1]
+
+def paired(test,n=2000):
+    groups=test.groupby("seller").indices
+    blocks=list(groups.values())
+    rng=np.random.default_rng(42)
+    diff=(test.late-test.challenger)**2-(test.late-test.risk)**2
+    means=[diff.iloc[np.concatenate([blocks[i] for i in rng.integers(len(blocks),size=len(blocks))])].mean() for _ in range(n)]
+    return np.quantile(means,[.025,.975])
