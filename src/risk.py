@@ -8,3 +8,19 @@ def snapshot(f,date):
     planned=x.loc[(x.due>=start)&(x.due<end),"usd"].sum()
     opened=x[x.sent.isna()|(x.sent>=date)].drop(columns=["status","sent","duration"]).copy()
     return opened,actual,planned,end
+
+def simulate(x,pred,residual,date,end,shift=0):
+    rng=np.random.default_rng(42)
+    shocks={k:rng.random(5000) for k in sorted(x.seller.unique())}
+    rows=[]
+    for (_,r),mu in zip(x.iterrows(),pred):
+        age=(date-r.approved).total_seconds()/86400
+        possible=mu+residual
+        possible=possible[possible>=age]
+        if not len(possible):
+            raise ValueError("Open age outside calibration support")
+        days=np.maximum(age,np.quantile(possible,shocks[r.seller])+shift)
+        rows.append(days)
+    days=np.array(rows)
+    horizon=((end-x.approved).dt.total_seconds()/86400).to_numpy()[:,None]
+    return days<horizon,days>x.budget.to_numpy()[:,None]
