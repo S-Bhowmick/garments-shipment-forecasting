@@ -29,3 +29,6 @@ def alerts(t):
             hits=t.late[flagged].sum()
             rows.append(dict(model=key,cutoff=threshold,alerts=flagged.sum(),hits=hits,missed=t.late.sum()-hits,auc=roc_auc_score(t.late,p),ap=average_precision_score(t.late,p),brier=brier_score_loss(t.late,p)))
     return pd.DataFrame(rows)
+
+def by_month(t):
+    return t.assign(month=t.approved.dt.strftime("%Y-%m"),error=(t.days-t.duration).abs(),covered=t.duration.between(t.lower,t.upper),loss=(t.late-t.risk)**2).groupby("month").agg(orders=("late","size"),late=("late","sum"),mae=("error","mean"),coverage=("covered","mean"),brier=("loss","mean"))
