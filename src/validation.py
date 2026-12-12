@@ -32,3 +32,19 @@ def alerts(t):
 
 def by_month(t):
     return t.assign(month=t.approved.dt.strftime("%Y-%m"),error=(t.days-t.duration).abs(),covered=t.duration.between(t.lower,t.upper),loss=(t.late-t.risk)**2).groupby("month").agg(orders=("late","size"),late=("late","sum"),mae=("error","mean"),coverage=("covered","mean"),brier=("loss","mean"))
+
+def evaluate(train,cal,t):
+    t["challenger"]=challenger(train,cal,t)
+    lo,hi=paired(t)
+    return f"""# Delay model sensitivity
+
+Risk denotes calibrated logistic regression. Challenger denotes calibrated boosted trees. Both use the original split. These comparisons revisit a known test set. Keep thresholds fixed for any future blind evaluation.
+
+{alerts(t).to_markdown(index=False,floatfmt=".4f")}
+
+The 95% seller bootstrap interval for Brier change (challenger minus logistic) is [{lo:.4f}, {hi:.4f}]. Negative favors the challenger. Resampling {t.seller.nunique()} sellers preserves within-seller dependence but ignores common calendar shocks and model fitting uncertainty.
+
+## Logistic and date results by approval month
+
+{by_month(t).to_markdown(floatfmt=".3f")}
+"""
