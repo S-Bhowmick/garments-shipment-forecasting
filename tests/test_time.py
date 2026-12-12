@@ -27,9 +27,17 @@ def test_late_arriving_label():
     assert all(x.empty for x in split(f))
     assert not set(cols) & {"duration", "sent", "late", "status"}
 
+
 def test_horizon():
     from src.monthly import horizons
-    m=pd.DataFrame(dict(month=pd.date_range("2017-01-01",periods=19,freq="MS"),usd=range(19),pieces=range(19)))
-    a,_=horizons(m)
-    row=a.query("h==6 and method=='last'").iloc[0]
-    assert row.pred==6 and row.actual==12
+
+    m = pd.DataFrame(
+        dict(
+            month=pd.date_range("2017-01-01", periods=19, freq="MS"),
+            usd=range(19),
+            pieces=range(19),
+        )
+    )
+    a, _ = horizons(m)
+    row = a.query("h==6 and method=='last'").iloc[0]
+    assert row.pred == 6 and row.actual == 12
