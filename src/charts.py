@@ -24,3 +24,21 @@ def trends(m,fc,path):
         axes[1,col].set_title("Actual minus forecast • "+key.upper())
         for b in axes[:,col]: b.tick_params(axis="x",rotation=35)
     save(fig,path)
+
+def diagnostics(t,impact,cfg,path):
+    from sklearn.metrics import ConfusionMatrixDisplay,PrecisionRecallDisplay
+    from sklearn.calibration import CalibrationDisplay
+    fig,ax=plt.subplots(2,3,figsize=(14,8))
+    a,b,c,d,e,f=ax.flat
+    a.hist(t.risk,bins=12)
+    a.set_title("Approval risk • order count")
+    ConfusionMatrixDisplay.from_predictions(t.late,t.risk>=cfg["threshold"],ax=b,colorbar=False,cmap="GnBu")
+    b.set_title("Delay flag")
+    PrecisionRecallDisplay.from_predictions(t.late,t.risk,ax=c,name="Logistic")
+    CalibrationDisplay.from_predictions(t.late,t.risk,n_bins=5,strategy="quantile",ax=d,name="Logistic")
+    impact.abs().mean().sort_values().plot.barh(ax=e)
+    e.set_title("Mean absolute SHAP • log odds")
+    impact.loc[t.risk.idxmax()].sort_values().plot.barh(ax=f)
+    f.set_title("Highest risk • log odds impact")
+    fig.suptitle("Apparel approvals | January – July 2018",y=1)
+    save(fig,path)
