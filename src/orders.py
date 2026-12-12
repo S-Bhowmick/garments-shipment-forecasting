@@ -19,3 +19,15 @@ def classifier(train,cal):
     def probability(x):
         return scale.predict_proba(raw(x))[:,1]
     return model,scale,probability
+
+def dates(train,cal,test):
+    from sklearn.ensemble import HistGradientBoostingRegressor
+    model=HistGradientBoostingRegressor(loss="absolute_error",max_leaf_nodes=12,max_iter=60,early_stopping=False,random_state=42).fit(train[cols],train.duration)
+    pred=model.predict(test[cols]).clip(0)
+    residual=cal.duration.to_numpy()-model.predict(cal[cols])
+    width=np.quantile(abs(residual),.9,method="higher")
+    test["days"]=pred
+    test["predicted"]=test.approved+pd.to_timedelta(pred,unit="D")
+    test["lower"]=(pred-width).clip(0)
+    test["upper"]=pred+width
+    return model,residual
