@@ -4,7 +4,6 @@ If you had time to chase a handful of orders before the end of the month, which 
 
 Those are the two questions behind this project. I drew on my experience in garment sourcing to frame the problem and chose public data so anyone could follow the analysis. Codex wrote and ran the Python and PostgreSQL pipeline, tests and reports from that brief.
 
-[Read the one-page report](reports/dispatch.pdf) · [Try the Excel workbook](reports/dispatch.xlsx) · [Explore the notebooks](notebooks/)
 
 ## A look at May 2018
 
