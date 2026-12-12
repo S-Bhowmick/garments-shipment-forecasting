@@ -40,4 +40,4 @@ flowchart LR
  N --> O[PDF and Excel]
 ```
 
-The time windows exclude training labels unavailable by their cutoff. Current dispatch status is discarded before scoring open orders. The calendar model includes future business implicitly through historical totals. The May replay freezes the known book. Never add those two forecasts.
+The time windows exclude training labels unavailable by their cutoff. Current dispatch status is discarded before scoring open orders. The calendar model includes future business implicitly through historical totals. The May replay freezes the known book. 
