@@ -1,0 +1,6 @@
+{
+"orders":{"order_id":"id","customer_id":"customer","order_status":"status","order_approved_at":"approved","order_delivered_carrier_date":"sent"},
+"products":{"product_id":"product","product_category_name":"category"},
+"customers":{"customer_id":"customer","customer_unique_id":"buyer","customer_state":"region"},
+"order_items":{"order_id":"id","order_item_id":"line","seller_id":"seller","product_id":"product","shipping_limit_date":"due","price":"brl"}
+}
