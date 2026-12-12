@@ -28,6 +28,7 @@ def run():
     model, scale, predict = orders.classifier(train, cal)
     t["risk"] = predict(t)
     reg, res = orders.dates(train, cal, t)
+    (out/"validation.md").write_text(validation.evaluate(train,cal,t))
     scores = orders.metrics(train, cal, t, model, cfg["threshold"])
     impact, base = explain.explain(model, scale, t)
     fc, ms = monthly.evaluate(m)
