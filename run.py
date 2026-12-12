@@ -1,5 +1,5 @@
 from src import brief
-from src import checks,validation
+from src import checks, validation
 from src import (
     inputs,
     prepare,
@@ -29,7 +29,7 @@ def run():
     model, scale, predict = orders.classifier(train, cal)
     t["risk"] = predict(t)
     reg, res = orders.dates(train, cal, t)
-    (out/"validation.md").write_text(validation.evaluate(train,cal,t))
+    (out / "validation.md").write_text(validation.evaluate(train, cal, t))
     scores = orders.metrics(train, cal, t, model, cfg["threshold"])
     impact, base = explain.explain(model, scale, t)
     fc, ms = monthly.evaluate(m)
@@ -40,7 +40,7 @@ def run():
     active, stale = risk.reconcile(opened, date)
     s, detail = risk.scenarios(active, actual, reg, res, date, end, cfg)
     q = risk.prioritize(detail, date, cfg)
-    brief.export(private/"brief.json",cfg,actual,planned,q,stale,s,m,t)
+    brief.export(private / "brief.json", cfg, actual, planned, q, stale, s, m, t)
     for name, table in dict(
         exceptions=q,
         unresolved=stale,
